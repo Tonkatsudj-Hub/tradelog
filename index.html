@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>トレードログ</title>
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="トレードログ">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0d0f14">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14;--surface:#161921;--surface2:#1e2230;--border:#2a2f42;
+  --accent:#4ade80;--accent2:#f59e0b;--danger:#f87171;
+  --text:#e8eaf0;--text2:#8b91a8;--text3:#4a5068;
+  --sans:'Noto Sans JP',sans-serif;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.7;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:20px 14px 80px}
+
+/* ヘッダー */
+.header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);gap:8px;flex-wrap:wrap}
+.logo-text{font-size:18px;font-weight:700}
+.logo-sub{font-size:12px;color:var(--text2);margin-top:1px}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+
+/* タブ */
+.tab-bar{display:flex;gap:3px;background:var(--surface);border-radius:8px;padding:3px}
+.tab-btn{padding:8px 16px;background:none;border:none;color:var(--text2);font-size:14px;font-family:var(--sans);border-radius:6px;cursor:pointer}
+.tab-btn.active{background:var(--surface2);color:var(--text);font-weight:500}
+
+/* バックアップ */
+.backup-row{display:flex;gap:6px}
+.bk-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text2);font-size:13px;font-family:var(--sans);padding:6px 12px;border-radius:6px;cursor:pointer;display:inline-block}
+
+/* ページ */
+.page{display:none}
+.page.show{display:block}
+
+/* カード */
+.section-label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--text3);text-transform:uppercase;margin-bottom:10px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:14px}
+.card-title{font-size:15px;font-weight:500;color:var(--text2);margin-bottom:14px;display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.dot-green{background:var(--accent)}
+.dot-amber{background:var(--accent2)}
+.dot-red{background:var(--danger)}
+
+/* フォーム */
+.field{margin-bottom:14px}
+.flabel{font-size:13px;color:var(--text2);margin-bottom:6px;display:block;font-weight:500}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=text],input[type=number],input[type=date],textarea,select{
+  width:100%;background:var(--surface2);border:1px solid var(--border);
+  border-radius:8px;color:var(--text);font-family:var(--sans);
+  font-size:16px;padding:11px 13px;outline:none;-webkit-appearance:none;appearance:none;display:block
+}
+textarea{resize:vertical;min-height:80px;line-height:1.6}
+
+/* チェックボックス式ピル */
+.pill-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.pill-check{position:absolute;opacity:0;width:0;height:0}
+.pill-label{
+  display:inline-block;padding:9px 15px;
+  border:1.5px solid var(--border);border-radius:22px;
+  font-size:14px;color:var(--text2);background:var(--surface2);cursor:pointer
+}
+.pill-check:checked + .pill-label{
+  border-color:var(--accent);color:var(--accent);background:rgba(74,222,128,.12)
+}
+
+/* チェックボックス式メンタル */
+.cond-check{position:absolute;opacity:0;width:0;height:0}
+.cond-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cond-label{
+  display:block;background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:10px;padding:12px 6px;text-align:center;cursor:pointer
+}
+.cond-icon{font-size:24px;display:block;margin-bottom:4px}
+.cond-name{font-size:12px;color:var(--text2);line-height:1.3}
+.cond-check:checked + .cond-label{border-color:var(--accent);background:rgba(74,222,128,.08)}
+.cond-check:checked + .cond-label .cond-name{color:var(--accent)}
+
+/* スライダー */
+.slider-wrap{display:flex;align-items:center;gap:10px;margin-top:6px}
+input[type=range]{padding:0;flex:1;accent-color:var(--accent);cursor:pointer;-webkit-appearance:auto;appearance:auto}
+.score-val{font-size:22px;font-weight:500;color:var(--accent);min-width:30px;text-align:right}
+
+/* RR */
+.rr-box{background:var(--surface2);border-radius:8px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.rr-val{font-size:20px;font-weight:700;color:var(--accent2)}
+
+/* ボタン */
+.actions{display:flex;gap:10px;margin-top:20px}
+.btn{padding:14px;border:none;border-radius:9px;font-size:16px;font-weight:500;cursor:pointer;font-family:var(--sans)}
+.btn-primary{background:var(--accent);color:var(--bg);flex:2}
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border);flex:1}
+
+/* 一覧 */
+.trade-list{display:flex;flex-direction:column;gap:10px}
+.trade-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:15px 16px;cursor:pointer}
+.t-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;flex-wrap:wrap;gap:4px}
+.t-sym{font-size:16px;font-weight:700}
+.t-date{font-size:12px;color:var(--text3)}
+.t-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.tag{padding:3px 10px;border-radius:12px;font-size:12px;font-weight:500}
+.tag-win{background:rgba(74,222,128,.15);color:var(--accent)}
+.tag-loss{background:rgba(248,113,113,.15);color:var(--danger)}
+.tag-hold{background:rgba(245,158,11,.15);color:var(--accent2)}
+.tag-n{background:var(--surface2);color:var(--text2)}
+.t-reason{font-size:13px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.t-meta span{font-size:12px;color:var(--text3)}
+.t-meta b{color:var(--text2)}
+
+/* 統計 */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-box{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.stat-num{font-size:24px;font-weight:700;margin-bottom:2px}
+.stat-lbl{font-size:12px;color:var(--text3)}
+.pos{color:var(--accent)}.neg{color:var(--danger)}
+
+/* 空 */
+.empty{text-align:center;padding:48px 20px;color:var(--text3);font-size:14px}
+
+/* モーダル */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;align-items:flex-end;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border-radius:16px 16px 0 0;width:100%;max-height:85vh;overflow-y:auto;padding:22px 18px 40px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.modal-title{font-size:16px;font-weight:600}
+.modal-x{background:var(--surface2);border:none;color:var(--text2);font-size:18px;cursor:pointer;padding:4px 10px;border-radius:6px;font-family:var(--sans)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ヘッダー -->
+  <div class="header">
+    <div>
+      <div class="logo-text">トレードログ</div>
+      <div class="logo-sub">スイングトレード記録帳</div>
+    </div>
+    <div class="header-right">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="showTab('log')">記録</button>
+        <button class="tab-btn" onclick="showTab('list')">一覧</button>
+        <button class="tab-btn" onclick="showTab('stats')">分析</button>
+      </div>
+      <div class="backup-row">
+        <button class="bk-btn" onclick="exportBackup()">💾 バックアップ</button>
+        <label class="bk-btn">📂 復元<input type="file" accept=".json" onchange="importBackup(event)" style="display:none"></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 記録ページ -->
+  <div class="page show" id="page-log">
+    <div class="section-label">新しいトレードを記録</div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot dot-green"></span>基本情報</div>
+      <div class="field">
+        <label class="flabel">銘柄コード・銘柄名</label>
+        <input type="text" id="symbol" placeholder="例: 7203.T　トヨタ自動車" maxlength="60">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="flabel">エントリー日</label>
+          <input type="date" id="entry-date">
+        </div>
+        <div class="field">
+          <label class="flabel">エントリー価格</label>
+          <input type="number" id="entry-price" placeholder="0">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label class="flabel">方向</label>
+          <select id="direction">
+            <option value="long">▲ ロング（買い）</option>
+            <option value="short">▼ ショート（売り）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="flabel">ポジションサイズ</label>
+          <input type="number" id="size" placeholder="株数・枚数">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot dot-green"></span>エントリー根拠</div>
+      <div class="field">
+        <div class="flabel">根拠の種類（タップで選択）</div>
+        <div class="pill-group">
+          <input type="checkbox" class="pill-check" id="p0"><label class="pill-label" for="p0">トレンドフォロー</label>
+          <input type="checkbox" class="pill-check" id="p1"><label class="pill-label" for="p1">出来高増加</label>
+          <input type="checkbox" class="pill-check" id="p2"><label class="pill-label" for="p2">サポート反発</label>
+          <input type="checkbox" class="pill-check" id="p3"><label class="pill-label" for="p3">レジスタンスブレイク</label>
+          <input type="checkbox" class="pill-check" id="p4"><label class="pill-label" for="p4">移動平均線</label>
+          <input type="checkbox" class="pill-check" id="p5"><label class="pill-label" for="p5">RSI・MACD</label>
+          <input type="checkbox" class="pill-check" id="p6"><label class="pill-label" for="p6">板読み</label>
+          <input type="checkbox" class="pill-check" id="p7"><label class="pill-label" for="p7">ファンダメンタル</label>
+          <input type="checkbox" class="pill-check" id="p8"><label class="pill-label" for="p8">ニュース・決算</label>
+          <input type="checkbox" class="pill-check" id="p9"><label class="pill-label" for="p9">セクター強さ</label>
+          <input type="checkbox" class="pill-check" id="p10"><label class="pill-label" for="p10">パターン（フラッグ等）</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="flabel">根拠の詳細</label>
+        <textarea id="reason" placeholder="例：4時間足でフラッグ完成、出来高前日比150%。支持線2,500円での反発確認。"></textarea>
+      </div>
+      <div class="field">
+        <div class="flabel">市場環境（タップで選択）</div>
+        <div class="pill-group">
+          <input type="checkbox" class="pill-check" id="m0"><label class="pill-label" for="m0">強いトレンド相場</label>
+          <input type="checkbox" class="pill-check" id="m1"><label class="pill-label" for="m1">弱いトレンド</label>
+          <input type="checkbox" class="pill-check" id="m2"><label class="pill-label" for="m2">レンジ相場</label>
+          <input type="checkbox" class="pill-check" id="m3"><label class="pill-label" for="m3">ボラ高い</label>
+          <input type="checkbox" class="pill-check" id="m4"><label class="pill-label" for="m4">不明確</label>
+        </div>
+      </div>
+      <div class="field">
+        <div class="flabel">根拠の自信度</div>
+        <select id="confidence">
+          <option value="1">😟 自信なし</option>
+          <option value="2">😕 やや自信なし</option>
+          <option value="3" selected>😐 普通</option>
+          <option value="4">🙂 やや自信あり</option>
+          <option value="5">😊 自信あり</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot dot-amber"></span>利確・損切ライン</div>
+      <div class="row2">
+        <div class="field">
+          <label class="flabel">損切価格</label>
+          <input type="number" id="stop" placeholder="0">
+        </div>
+        <div class="field">
+          <label class="flabel">利確価格</label>
+          <input type="number" id="target" placeholder="0">
+        </div>
+      </div>
+      <div class="field">
+        <label class="flabel">保有予定期間</label>
+        <select id="hold-period">
+          <option value="">選択してください</option>
+          <option value="1-3日">1〜3日</option>
+          <option value="1週間">約1週間</option>
+          <option value="2-3週間">2〜3週間</option>
+          <option value="1ヶ月以上">1ヶ月以上</option>
+        </select>
+      </div>
+      <div class="rr-box">
+        <div>
+          <div style="font-size:13px;color:var(--text2)">リスクリワード比（R/R）</div>
+          <div style="font-size:12px;color:var(--text3);margin-top:2px">利確幅 ÷ 損切幅。2.0以上が理想</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="rr-val" id="rr-val">—</div>
+          <label class="bk-btn" style="background:var(--accent);color:var(--bg);border-color:var(--accent);font-size:14px;padding:8px 14px">
+            <input type="checkbox" style="display:none" onchange="calcRR()">計算
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot dot-red"></span>エントリー前のメンタルチェック</div>
+      <div style="font-size:13px;color:var(--text2);margin-bottom:14px">タップして緑になったらエントリーOK</div>
+      <div class="cond-grid">
+        <div><input type="checkbox" class="cond-check" id="c0"><label class="cond-label" for="c0"><span class="cond-icon">😴</span><div class="cond-name">疲れていない</div></label></div>
+        <div><input type="checkbox" class="cond-check" id="c1"><label class="cond-label" for="c1"><span class="cond-icon">😤</span><div class="cond-name">焦りがない</div></label></div>
+        <div><input type="checkbox" class="cond-check" id="c2"><label class="cond-label" for="c2"><span class="cond-icon">🤑</span><div class="cond-name">過度な興奮なし</div></label></div>
+        <div><input type="checkbox" class="cond-check" id="c3"><label class="cond-label" for="c3"><span class="cond-icon">📋</span><div class="cond-name">ルール通り</div></label></div>
+        <div><input type="checkbox" class="cond-check" id="c4"><label class="cond-label" for="c4"><span class="cond-icon">💸</span><div class="cond-name">損失取り返しでない</div></label></div>
+        <div><input type="checkbox" class="cond-check" id="c5"><label class="cond-label" for="c5"><span class="cond-icon">📊</span><div class="cond-name">チャート確認済み</div></label></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span class="dot dot-red"></span>決済・結果（後から入力OK）</div>
+      <div class="row2">
+        <div class="field">
+          <label class="flabel">決済日</label>
+          <input type="date" id="exit-date">
+        </div>
+        <div class="field">
+          <label class="flabel">決済価格</label>
+          <input type="number" id="exit-price" placeholder="0">
+        </div>
+      </div>
+      <div class="field">
+        <label class="flabel">結果</label>
+        <select id="result">
+          <option value="">—</option>
+          <option value="win">利確（勝ち）</option>
+          <option value="loss">損切（負け）</option>
+          <option value="hold">保有中</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="flabel">実際の決済理由（タップで選択）</div>
+        <div class="pill-group">
+          <input type="checkbox" class="pill-check" id="e0"><label class="pill-label" for="e0">計画通り利確</label>
+          <input type="checkbox" class="pill-check" id="e1"><label class="pill-label" for="e1">計画通り損切</label>
+          <input type="checkbox" class="pill-check" id="e2"><label class="pill-label" for="e2">感情で早期撤退</label>
+          <input type="checkbox" class="pill-check" id="e3"><label class="pill-label" for="e3">感情で損切遅れ</label>
+          <input type="checkbox" class="pill-check" id="e4"><label class="pill-label" for="e4">ルール変更</label>
+          <input type="checkbox" class="pill-check" id="e5"><label class="pill-label" for="e5">急騰/急落</label>
+        </div>
+      </div>
+      <div class="field">
+        <label class="flabel">振り返り・改善点</label>
+        <textarea id="review" placeholder="良かった点・悪かった点、次回に活かすこと"></textarea>
+      </div>
+      <div class="field">
+        <div class="flabel">プロセス評価（結果ではなくトレードの質）</div>
+        <select id="process-score">
+          <option value="10">10点 — ルール無視・感情的</option>
+          <option value="20">20点</option>
+          <option value="30">30点</option>
+          <option value="40">40点</option>
+          <option value="50" selected>50点 — 普通</option>
+          <option value="60">60点</option>
+          <option value="70">70点</option>
+          <option value="80">80点 — ほぼ計画通り</option>
+          <option value="90">90点</option>
+          <option value="100">100点 — 完璧なトレード</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="clearForm()">クリア</button>
+      <button class="btn btn-primary" onclick="saveTrade()">💾 保存する</button>
+    </div>
+  </div>
+
+  <!-- 一覧ページ -->
+  <div class="page" id="page-list">
+    <div style="margin-bottom:14px">
+      <div class="section-label" style="margin-bottom:8px">トレード一覧</div>
+      <input type="text" id="search" placeholder="銘柄・根拠で検索" oninput="renderList()">
+    </div>
+    <div class="trade-list" id="trade-list"></div>
+  </div>
+
+  <!-- 分析ページ -->
+  <div class="page" id="page-stats">
+    <div class="section-label">パフォーマンス分析</div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="card">
+      <div class="card-title"><span class="dot dot-green"></span>根拠別 勝率</div>
+      <div id="basis-stats"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span class="dot dot-amber"></span>自信度 vs 結果</div>
+      <div id="confidence-stats"></div>
+    </div>
+  </div>
+</div>
+
+<!-- モーダル -->
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-body"></div>
+</div>
+
+<script>
+var SKEY = 'tradelog_v1';
+var trades = [];
+
+function init() {
+  try { var r = localStorage.getItem(SKEY); if (r) trades = JSON.parse(r); } catch(e) {}
+  document.getElementById('entry-date').value = today();
+  renderList();
+  renderStats();
+}
+
+function today() { return new Date().toISOString().slice(0,10); }
+
+function showTab(name) {
+  // タブボタンの切り替え
+  document.querySelectorAll('.tab-btn').forEach(function(btn) {
+    btn.classList.remove('active');
+  });
+  var tabs = ['log','list','stats'];
+  var idx = tabs.indexOf(name);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+  // ページの切り替え
+  document.querySelectorAll('.page').forEach(function(p) {
+    p.classList.remove('show');
+  });
+  document.getElementById('page-'+name).classList.add('show');
+  if (name === 'list') renderList();
+  if (name === 'stats') renderStats();
+}
+
+function calcRR() {
+  var ep = parseFloat(document.getElementById('entry-price').value) || 0;
+  var sl = parseFloat(document.getElementById('stop').value) || 0;
+  var tp = parseFloat(document.getElementById('target').value) || 0;
+  var el = document.getElementById('rr-val');
+  if (!ep || !sl || !tp) { el.textContent = '—'; el.style.color = 'var(--accent2)'; return; }
+  var dir = document.getElementById('direction').value;
+  var risk = dir === 'long' ? ep - sl : sl - ep;
+  var reward = dir === 'long' ? tp - ep : ep - tp;
+  if (risk <= 0) { el.textContent = '—'; return; }
+  var rr = (reward / risk).toFixed(2);
+  el.textContent = rr + 'x';
+  el.style.color = rr >= 2 ? 'var(--accent)' : rr >= 1 ? 'var(--accent2)' : 'var(--danger)';
+}
+
+function getPills(prefix, count) {
+  var out = [];
+  for (var i = 0; i < count; i++) {
+    var el = document.getElementById(prefix + i);
+    if (el && el.checked) out.push(el.nextElementSibling.textContent.trim());
+  }
+  return out;
+}
+
+function getConds() {
+  var out = [];
+  for (var i = 0; i < 6; i++) {
+    var el = document.getElementById('c' + i);
+    out.push(el ? el.checked : false);
+  }
+  return out;
+}
+
+function saveTrade() {
+  var sym = document.getElementById('symbol').value.trim();
+  if (!sym) { alert('銘柄コードを入力してください'); return; }
+  var reason = document.getElementById('reason').value.trim();
+  if (!reason) { alert('エントリー根拠を入力してください'); return; }
+  var ep = parseFloat(document.getElementById('entry-price').value) || 0;
+  var xp = parseFloat(document.getElementById('exit-price').value) || 0;
+  var sz = parseFloat(document.getElementById('size').value) || 0;
+  var dir = document.getElementById('direction').value;
+  var pnl = (ep && xp && sz) ? (dir === 'long' ? (xp-ep)*sz : (ep-xp)*sz) : null;
+  trades.unshift({
+    id: Date.now(),
+    symbol: sym.toUpperCase(),
+    direction: dir,
+    entryDate: document.getElementById('entry-date').value,
+    entryPrice: ep, size: sz,
+    stop: parseFloat(document.getElementById('stop').value) || 0,
+    target: parseFloat(document.getElementById('target').value) || 0,
+    holdPeriod: document.getElementById('hold-period').value,
+    reason: reason,
+    pills: getPills('p',11).concat(getPills('m',5)),
+    exitPills: getPills('e',6),
+    confidence: parseInt(document.getElementById('confidence').value),
+    condState: getConds(),
+    exitDate: document.getElementById('exit-date').value,
+    exitPrice: xp,
+    result: document.getElementById('result').value,
+    pnl: pnl,
+    review: document.getElementById('review').value,
+    processScore: parseInt(document.getElementById('process-score').value),
+    createdAt: new Date().toISOString()
+  });
+  save();
+  clearForm();
+  showTab('list');
+}
+
+function save() {
+  try { localStorage.setItem(SKEY, JSON.stringify(trades)); } catch(e) { alert('保存に失敗しました'); }
+}
+
+function clearForm() {
+  ['symbol','entry-price','stop','target','exit-date','exit-price','review'].forEach(function(id){ document.getElementById(id).value=''; });
+  document.getElementById('result').value = '';
+  document.getElementById('hold-period').value = '';
+  document.getElementById('entry-date').value = today();
+  document.getElementById('confidence').value = 5;
+  document.getElementById('process-score').value = 50;
+  document.getElementById('rr-val').textContent = '—';
+  [['p',11],['m',5],['e',6],['c',6]].forEach(function(g){
+    for(var i=0;i<g[1];i++){var e=document.getElementById(g[0]+i);if(e)e.checked=false;}
+  });
+}
+
+function renderList() {
+  var q = (document.getElementById('search').value || '').toLowerCase();
+  var list = trades.filter(function(t){
+    return t.symbol.toLowerCase().includes(q) || t.reason.toLowerCase().includes(q) ||
+      (t.pills||[]).some(function(p){return p.toLowerCase().includes(q);});
+  });
+  var el = document.getElementById('trade-list');
+  if (!list.length) {
+    el.innerHTML = '<div class="empty">' + (trades.length ? '該当するトレードがありません' : 'まだ記録がありません') + '</div>';
+    return;
+  }
+  el.innerHTML = list.map(function(t) {
+    var rTag = t.result==='win' ? '<span class="tag tag-win">利確</span>' :
+               t.result==='loss' ? '<span class="tag tag-loss">損切</span>' :
+               t.result==='hold' ? '<span class="tag tag-hold">保有中</span>' : '';
+    var pnlStr = t.pnl!=null ? (t.pnl>=0?'+¥':'-¥')+Math.abs(Math.round(t.pnl)).toLocaleString() : '';
+    var pills = (t.pills||[]).slice(0,3).map(function(p){return '<span class="tag tag-n">'+p+'</span>';}).join('');
+    return '<div class="trade-card" onclick="showDetail('+t.id+')">'+
+      '<div class="t-top">'+
+        '<span class="t-sym">'+t.symbol+'</span>'+
+        '<span class="t-date">'+t.entryDate+'</span>'+
+      '</div>'+
+      '<div class="t-tags">'+rTag+pills+
+        (pnlStr?'<span class="tag" style="background:var(--surface2);color:'+(t.pnl>=0?'var(--accent)':'var(--danger)')+'">'+pnlStr+'</span>':'')+
+      '</div>'+
+      '<div class="t-reason">'+t.reason+'</div>'+
+      '<div class="t-meta">'+
+        '<span>自信度 <b>'+['','自信なし','やや自信なし','普通','やや自信あり','自信あり'][t.confidence||3]+'</b></span>'+
+        '<span>プロセス <b>'+t.processScore+'/100</b></span>'+
+        (t.holdPeriod?'<span>期間 <b>'+t.holdPeriod+'</b></span>':'')+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function showDetail(id) {
+  var t = trades.find(function(x){return x.id===id;});
+  if (!t) return;
+  var cnames = ['疲れていない','焦りがない','過度な興奮なし','ルール通り','損失取り返しでない','チャート確認済み'];
+  var conds = (t.condState||[]).map(function(v,i){
+    return '<span style="font-size:12px;padding:3px 10px;border-radius:10px;background:'+(v?'rgba(74,222,128,.12)':'rgba(248,113,113,.1)')+';color:'+(v?'var(--accent)':'var(--danger)')+'">'+cnames[i]+'</span>';
+  }).join('');
+  document.getElementById('modal-body').innerHTML =
+    '<div class="modal-head"><div class="modal-title">'+t.symbol+' — '+t.entryDate+'</div>'+
+    '<button class="modal-x" onclick="closeModal()">×</button></div>'+
+    '<div style="display:flex;flex-direction:column;gap:16px">'+
+      '<div><div class="section-label" style="margin-bottom:6px">エントリー根拠</div>'+
+        '<div style="font-size:14px;line-height:1.7">'+t.reason+'</div>'+
+        '<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">'+(t.pills||[]).map(function(p){return '<span class="tag tag-n">'+p+'</span>';}).join('')+'</div>'+
+      '</div>'+
+      '<div><div class="section-label" style="margin-bottom:6px">メンタルチェック</div>'+
+        '<div style="display:flex;flex-wrap:wrap;gap:6px">'+conds+'</div></div>'+
+      '<div class="row2">'+
+        '<div><div class="flabel">エントリー</div><div style="font-size:16px;font-weight:700">'+(t.entryPrice||'—')+'</div></div>'+
+        '<div><div class="flabel">損切</div><div style="font-size:16px;font-weight:700;color:var(--danger)">'+(t.stop||'—')+'</div></div>'+
+        '<div><div class="flabel">利確</div><div style="font-size:16px;font-weight:700;color:var(--accent)">'+(t.target||'—')+'</div></div>'+
+      '</div>'+
+      (t.review?'<div><div class="section-label" style="margin-bottom:6px">振り返り</div><div style="font-size:14px;line-height:1.7">'+t.review+'</div></div>':'')+
+      '<div style="display:flex;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--border)">'+
+        '<button onclick="deleteTrade('+t.id+')" style="background:rgba(248,113,113,.1);border:1px solid var(--danger);color:var(--danger);font-size:13px;padding:8px 16px;border-radius:7px;cursor:pointer;font-family:var(--sans)">削除</button>'+
+      '</div>'+
+    '</div>';
+  document.getElementById('modal-bg').classList.add('show');
+}
+
+function closeModal() { document.getElementById('modal-bg').classList.remove('show'); }
+
+function deleteTrade(id) {
+  if (!confirm('このトレードを削除しますか？')) return;
+  trades = trades.filter(function(t){return t.id!==id;});
+  save(); closeModal(); renderList();
+}
+
+function renderStats() {
+  var done = trades.filter(function(t){return t.result==='win'||t.result==='loss';});
+  var wins = trades.filter(function(t){return t.result==='win';});
+  var pnl = trades.reduce(function(s,t){return s+(t.pnl||0);},0);
+  var wr = done.length ? (wins.length/done.length*100).toFixed(0) : 0;
+  document.getElementById('stats-grid').innerHTML =
+    '<div class="stat-box"><div class="stat-num">'+trades.length+'</div><div class="stat-lbl">トレード数</div></div>'+
+    '<div class="stat-box"><div class="stat-num '+(wr>=50?'pos':'neg')+'">'+wr+'%</div><div class="stat-lbl">勝率</div></div>'+
+    '<div class="stat-box"><div class="stat-num pos">'+wins.length+'</div><div class="stat-lbl">勝ちトレード</div></div>'+
+    '<div class="stat-box"><div class="stat-num '+(pnl>=0?'pos':'neg')+'">'+(pnl>=0?'+':'')+'¥'+Math.round(pnl).toLocaleString()+'</div><div class="stat-lbl">累計損益</div></div>';
+  // 根拠別勝率
+  var bmap = {};
+  trades.forEach(function(t){(t.pills||[]).forEach(function(p){if(!bmap[p])bmap[p]={w:0,l:0};if(t.result==='win')bmap[p].w++;if(t.result==='loss')bmap[p].l++;});});
+  var ents = Object.entries(bmap).filter(function(e){return e[1].w+e[1].l>0;}).sort(function(a,b){return(b[1].w/(b[1].w+b[1].l))-(a[1].w/(a[1].w+a[1].l));});
+  var bel = document.getElementById('basis-stats');
+  bel.innerHTML = ents.length ? ents.map(function(en){
+    var n=en[0],v=en[1],tot=v.w+v.l,pct=Math.round(v.w/tot*100);
+    var c=pct>=60?'var(--accent)':pct>=40?'var(--accent2)':'var(--danger)';
+    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">'+
+      '<div style="font-size:13px;min-width:120px;color:var(--text2)">'+n+'</div>'+
+      '<div style="flex:1;background:var(--surface2);border-radius:4px;height:7px;overflow:hidden"><div style="width:'+pct+'%;height:100%;background:'+c+';border-radius:4px"></div></div>'+
+      '<div style="font-size:13px;min-width:38px;text-align:right;color:'+c+'">'+pct+'%</div>'+
+      '<div style="font-size:12px;color:var(--text3)">'+tot+'回</div>'+
+    '</div>';
+  }).join('') : '<div style="color:var(--text3);font-size:13px;padding:8px 0">データが集まると表示されます</div>';
+  // 自信度
+  var hc=trades.filter(function(t){return t.confidence>=4&&(t.result==='win'||t.result==='loss');});
+  var lc=trades.filter(function(t){return t.confidence<=2&&(t.result==='win'||t.result==='loss');});
+  var hw=hc.length?Math.round(hc.filter(function(t){return t.result==='win';}).length/hc.length*100):null;
+  var lw=lc.length?Math.round(lc.filter(function(t){return t.result==='win';}).length/lc.length*100):null;
+  document.getElementById('confidence-stats').innerHTML = (hw!=null||lw!=null) ?
+    '<div style="display:flex;gap:24px;margin-top:6px">'+
+      (hw!=null?'<div><div style="font-size:12px;color:var(--text3);margin-bottom:3px">やや自信あり〜自信あり</div><div style="font-size:26px;font-weight:700;color:var(--accent)">'+hw+'%</div><div style="font-size:12px;color:var(--text3)">'+hc.length+'件</div></div>':'')+
+      (lw!=null?'<div><div style="font-size:12px;color:var(--text3);margin-bottom:3px">自信なし〜やや自信なし</div><div style="font-size:26px;font-weight:700;color:var(--danger)">'+lw+'%</div><div style="font-size:12px;color:var(--text3)">'+lc.length+'件</div></div>':'')+
+    '</div>' :
+    '<div style="color:var(--text3);font-size:13px;padding:8px 0">データが集まると表示されます</div>';
+}
+
+function exportBackup() {
+  if (!trades.length) { alert('まだ記録がありません'); return; }
+  var d = new Date().toISOString().slice(0,10);
+  var blob = new Blob([JSON.stringify(trades,null,2)],{type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'tradelog_backup_'+d+'.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function importBackup(e) {
+  var f = e.target.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(ev) {
+    try {
+      var d = JSON.parse(ev.target.result);
+      if (!Array.isArray(d)) throw 0;
+      if (!confirm(d.length+'件を読み込みます。現在のデータは上書きされます。よろしいですか？')) return;
+      trades = d; save(); renderList(); renderStats();
+      alert('✅ '+d.length+'件を復元しました');
+      showTab('list');
+    } catch(err) { alert('ファイルの読み込みに失敗しました'); }
+    e.target.value = '';
+  };
+  r.readAsText(f);
+}
+
+init();
+</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js');});}</script>
+</body>
+</html>
